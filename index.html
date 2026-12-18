@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Muyan — 创意编程、AI 系统与数据智能</title>
+  <meta name="description" content="Muyan 的个人作品集。探索光律 FujiVision、Aether Motion、AlphaView Pro、VocaVerse 和交互式生成艺术实验。">
+  <meta name="theme-color" content="#0c0c0c">
+  <meta property="og:title" content="Muyan — Portfolio">
+  <meta property="og:description" content="物物而不物于物。AI 系统、数据智能与创意编程。">
+  <meta property="og:type" content="website">
+  <link rel="canonical" href="https://panxing318.github.io/muyan/">
+  <meta property="og:url" content="https://panxing318.github.io/muyan/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:image" content="https://panxing318.github.io/muyan/assets/cover.jpg">
+  <link rel="icon" type="image/svg+xml" href="assets/m.svg">
+  <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/summit.webp" as="image" fetchpriority="high">
+  <link rel="stylesheet" href="style.css">
+  <script src="main.js" defer></script>
+  <script src="studio.js" defer></script>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 56 36"><path fill="currentColor" stroke="none" d="M0 34 17 1h10L10 34zm16 0 17-33h10L26 34zm16 0 11-21 12 21H45l-2-5-2 5z"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="M3 12h18m-7.5-7.5L21 12l-7.5 7.5"/></symbol>
+  <symbol id="ne" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+  <symbol id="gh" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .5C5.48.5.2 5.78.2 12.3c0 5.21 3.38 9.63 8.07 11.19.59.11.81-.26.81-.57v-2.2c-3.29.72-3.98-1.4-3.98-1.4-.54-1.36-1.31-1.73-1.31-1.73-1.07-.73.08-.72.08-.72 1.18.08 1.81 1.22 1.81 1.22 1.05 1.81 2.76 1.28 3.44.98.11-.76.41-1.28.75-1.57-2.62-.3-5.38-1.31-5.38-5.84 0-1.29.46-2.35 1.22-3.17-.12-.3-.53-1.5.11-3.13 0 0 .99-.32 3.25 1.21A11.3 11.3 0 0 1 12 6.18c1 0 2.01.13 2.95.39 2.26-1.53 3.25-1.21 3.25-1.21.64 1.63.24 2.83.12 3.13.76.82 1.21 1.88 1.21 3.17 0 4.54-2.76 5.54-5.39 5.83.43.37.81 1.09.81 2.2v3.23c0 .32.22.69.81.57 4.68-1.56 8.04-5.98 8.04-11.19C23.8 5.78 18.52.5 12 .5Z"/></symbol>
+</svg>
+<a class="skip" href="#work" data-en="Skip to work">跳至作品</a>
+<header id="header">
+  <a class="brand" href="#home" aria-label="Muyan"><svg><use href="#mark"/></svg><b>MUYAN</b></a>
+  <nav id="nav" aria-label="Menu">
+    <a href="#home" aria-current="location" data-en="Home">首页</a>
+    <a href="#work" data-en="Work">作品</a>
+    <a href="#lab" data-en="Lab">实验室</a>
+    <a href="#about" data-en="About">关于我</a>
+  </nav>
+  <div class="tools">
+    <button id="sound" aria-label="开启环境音" aria-pressed="false"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></button>
+    <span class="divider"></span>
+    <button id="lang" aria-label="View in English" data-en="中">EN</button>
+    <a class="github" href="https://github.com/panxing318" target="_blank" rel="noopener noreferrer"><svg><use href="#gh"/></svg>GitHub<svg><use href="#ne"/></svg></a>
+    <button id="menu" aria-label="Menu" aria-controls="nav" aria-expanded="false"><i></i><i></i></button>
+  </div>
+</header>
+<main>
+  <section id="home" aria-labelledby="name">
+    <div class="landscape" aria-hidden="true">
+      <img src="assets/summit.webp" class="scene active" alt="" fetchpriority="high">
+      <img src="assets/tide.webp" class="scene" alt="" fetchpriority="low">
+      <img src="assets/portal.webp" class="scene" alt="" fetchpriority="low">
+    </div>
+    <canvas id="weather" aria-hidden="true"></canvas>
+    <div class="intro">
+      <div class="eyebrow mono"><i></i> PORTFOLIO <em>/</em> 2026</div>
+      <h1 id="name">Muyan<span></span></h1>
+      <p class="motto" data-en="Master things, and be not mastered by them.">物物而不物于物。</p>
+      <p class="fields"><span data-en="AI Systems">AI 系统</span><i></i><span data-en="Data Intelligence">数据智能</span><i></i><span data-en="Creative Coding">创意编程</span></p>
+      <a href="#work" class="cta"><span data-en="Explore work">探索作品</span><svg class="se"><use href="#right"/></svg></a>
+    </div>
+    <div class="hero-bottom">
+      <a class="scroll mono" href="#work"><svg><use href="#right"/></svg> SCROLL DOWN</a>
+      <div class="switcher">
+        <span id="caption" class="sr" aria-live="polite">01 / 雪山</span>
+        <div class="numbers mono" aria-hidden="true"><span id="num">01</span><span class="track"><i></i></span><span>03</span></div>
+        <button class="round" id="prev" aria-label="上一幕" data-label="Previous scene"><svg class="reverse"><use href="#right"/></svg></button>
+        <button class="round" id="next" aria-label="下一幕" data-label="Next scene"><svg><use href="#right"/></svg></button>
+      </div>
+    </div>
+  </section>
+  <section class="page" id="work" aria-labelledby="work-title">
+    <div class="section-top reveal">
+      <div><div class="kicker mono">01 / SELECTED WORK</div><h2 id="work-title" data-en="Selected work">精选作品</h2></div>
+      <div class="layout-switch">
+        <button class="layout" aria-label="网格视图" data-label="Grid view" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/></svg></button>
+        <button class="layout" aria-label="列表视图" data-label="List view" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+      </div>
+    </div>
+    <div class="gallery" id="gallery"></div>
+  </section>
+  <section class="page" id="lab" aria-labelledby="lab-title">
+    <div class="section-top reveal">
+      <div><div class="kicker mono">02 / PLAYGROUND</div><h2 id="lab-title" data-en="Motion lab">动态实验室</h2></div>
+      <p class="note" aria-live="polite">在画布上移动，改变线条的走向。喜欢哪一帧，就把它存成壁纸。</p>
+    </div>
+    <div class="console reveal">
+      <div class="console-top">
+        <div class="modes">
+          <button aria-pressed="true" data-en="Ridges">山脊</button>
+          <button aria-pressed="false" data-en="Tides">潮汐</button>
+          <button aria-pressed="false" data-en="Orbits">轨道</button>
+          <button aria-pressed="false" data-en="Walks">游走</button>
+        </div>
+        <span class="mono readout">X <b id="coord-x">0.50</b> &nbsp; Y <b id="coord-y">0.50</b></span>
+      </div>
+      <canvas id="art" aria-label="交互线条画布" data-label="Interactive line drawing"></canvas>
+      <div class="console-bottom">
+        <button id="play" class="round" aria-label="暂停" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+        <label><span data-en="Density">密度</span><input id="density" type="range" min="15" max="100" value="58"></label>
+        <label><span data-en="Speed">速度</span><input id="tempo" type="range" min="1" max="12" value="4"></label>
+        <button id="save"><svg><use href="#download"/></svg><span data-en="Save PNG">保存壁纸</span></button>
+      </div>
+    </div>
+  </section>
+  <section id="about" class="page" aria-labelledby="about-title">
+    <div class="reveal"><div class="kicker mono">03 / ABOUT ME</div><h2 id="about-title" data-en="Hi, I’m Muyan.">你好，我是 Muyan。</h2></div>
+    <div class="bio reveal">
+      <p data-en="I build AI tools and visualizations. One started with a question about my Fujifilm X-T50. Could the light in a reference shot become a recipe I could send straight to my camera?">我做 AI 工具，也写可视化程序。光律的起点是我手里的富士 X-T50。能不能用手机拍下眼前的光，让 AI 把它变成一套配方，直接写进相机？</p>
+      <p data-en="I also work on market charts, spoken language practice and motion graphics. I keep coming back to the same question. What can the tool handle so I can pay attention to the shot, the signal or the next sentence?">做行情终端、口语练习和动效编辑器时，我也常想，哪些步骤可以交给程序？省下的时间，刚好留给构图、判断，或者想想下一句要说什么。</p>
+      <div class="social">
+        <a href="https://github.com/panxing318" target="_blank" rel="noopener noreferrer">GitHub <svg><use href="#ne"/></svg></a>
+        <a href="https://blog.csdn.net/qq_46257360" target="_blank" rel="noopener noreferrer">CSDN <svg><use href="#ne"/></svg></a>
+        <a href="https://space.bilibili.com/121332971" target="_blank" rel="noopener noreferrer">Bilibili <svg><use href="#ne"/></svg></a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="sign" aria-hidden="true">Muyan<span>.</span></div>
+  <div class="footer-row"><span class="mono">© 2026 MUYAN</span><a href="#home"><span data-en="Back to top">回到顶部</span><svg><use href="#right"/></svg></a></div>
+</footer>
+<dialog id="project" aria-labelledby="project-title">
+  <button id="dismiss" class="round" aria-label="关闭" data-label="Close"><svg><use href="#close"/></svg></button>
+  <div id="detail"></div>
+</dialog>
+</body>
+</html>
