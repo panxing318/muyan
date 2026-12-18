@@ -8,10 +8,12 @@
 <meta name="theme-color" content="#f7faff">
 <link rel="canonical" href="https://panxing318.github.io/muyan/">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css">
-<script defer src="engine.js"></script>
-<script defer src="content.js"></script>
-<script defer src="main.js"></script>
+<link rel="stylesheet" href="style.css?v=3">
+<script defer src="engine.js?v=3"></script>
+<script defer src="content.js?v=3"></script>
+<script defer src="journey.js?v=3"></script>
+<script defer src="studio.js?v=3"></script>
+<script defer src="main.js?v=3"></script>
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -27,10 +29,11 @@
  <a class="brand" href="#home" aria-label="Muyan"><svg><use href="#mark"/></svg>Muyan</a>
  <nav aria-label="Sections" id="navigation">
   <a href="#home" aria-current="location" data-en="Home">首页</a>
-  <a href="#arch" data-en="Architecture">智能架构</a>
+  <a href="#bank" data-en="Air bank">空中银行</a>
+  <a href="#arch" data-en="Systems">智能架构</a>
   <a href="#lab" data-en="Decision lab">决策实验室</a>
+  <a href="#projects" data-en="FDE studio">FDE 项目</a>
   <a href="#notes" data-en="Notes">思维档案</a>
-  <a href="#about" data-en="About">关于我</a>
  </nav>
  <div class="tools">
   <button id="sound" aria-pressed="false" aria-label="开启环境音"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></button>
@@ -42,15 +45,15 @@
 </header>
 <main>
 <section id="home">
- <div id="arch"></div>
+ <div id="bank"></div><div id="arch"></div><div id="knowledge"></div><div id="agent"></div>
  <div class="theatre">
   <div id="night"></div><div class="grid"></div>
   <div class="intro">
-   <p class="micro lead"><i class="pulse"></i> AI SYSTEMS <span>/</span> DATA <span>/</span> FINTECH</p>
+   <p class="micro lead"><i class="pulse"></i> FDE <span>/</span> AI SYSTEMS <span>/</span> FINTECH</p>
    <h1>Muyan<span class="pixel"></span></h1>
    <p class="desc"><span data-en="I build AI systems for enterprise data and finance.">探索企业智能架构与金融科技，</span><br><span data-en="I make the reasoning behind a decision visible.">让 AI 读懂业务，让数据参与决策。</span></p>
-   <div class="actions"><a href="#arch" class="button"><span data-en="Explore systems">探索智能架构</span><svg class="down"><use href="#arrow"/></svg></a>
-   <a class="try" href="#lab"><i><svg><use href="#play"/></svg></i><span data-en="Try the lab">体验决策实验</span></a></div>
+   <div class="actions"><a href="#bank" class="button"><span data-en="Enter air bank">进入空中银行</span><svg class="down"><use href="#arrow"/></svg></a>
+   <a class="try" href="#projects"><i><svg><use href="#play"/></svg></i><span data-en="Explore projects">探索 FDE 项目</span></a></div>
   </div>
   <div id="artboard">
    <div id="shadow"></div><span class="gateMark"><svg><use href="#mark"/></svg></span>
@@ -59,7 +62,7 @@
    <div class="drag-note micro" data-en="DRAG TO ROTATE  /  TAP TO DISPERSE">拖动旋转　/　点击散开</div>
   </div>
   <div class="bottom">
-   <a class="scroll micro" href="#arch"><i><svg class="down"><use href="#arrow"/></svg></i> SCROLL TO EXPLORE</a>
+   <a class="scroll micro" href="#bank"><i><svg class="down"><use href="#arrow"/></svg></i> SCROLL TO EXPLORE</a>
    <div class="scene-ctrl">
     <div class="micro fig"><b id="serial">01</b><i></i>03</div>
     <span id="formName" class="micro" aria-live="polite">NEURAL KNOT</span>
@@ -67,19 +70,27 @@
     <button class="round" id="next" aria-label="下一形态" data-label="Next shape"><svg><use href="#arrow"/></svg></button>
    </div>
   </div>
+  <div id="call" inert>
+   <div class="signal" aria-hidden="true"><div class="wave"></div><b class="micro">VIRTUAL BRANCH　/　TXN · 0027</b></div>
+   <div class="story"><div class="micro eyebrow"><i></i>01 / AIR BANKING</div>
+    <h2 data-en="Air bank">空中银行</h2>
+    <div id="incoming" aria-live="polite"></div>
+   </div>
+  </div>
+  <div id="map" inert><div id="network"></div><div id="transport"></div></div>
   <div class="architecture" inert>
-   <div class="micro eyebrow"><i></i>01 / SYSTEM ARCHITECTURE</div>
+   <div class="micro eyebrow"><i></i>02 / SYSTEM ARCHITECTURE</div>
    <div class="steps" id="steps"></div>
    <div id="architecture-copy"></div>
-   <button id="inside" class="text-link"><span data-en="See the design">查看架构细节</span><svg class="ne"><use href="#arrow"/></svg></button>
+   <div id="modes"></div><div id="inspect" aria-live="polite"></div><div class="archlinks"><button id="inside" class="text-link"><span data-en="See the design">查看架构细节</span><svg class="ne"><use href="#arrow"/></svg></button>
+   <button id="nextLayer" class="text-link"></button></div>
   </div>
-  <div id="axis" class="micro"><i></i><span>01 / INFRASTRUCTURE</span></div>
  </div>
 </section>
 <section id="lab" class="section">
- <div class="sectionHead"><div><div class="micro eyebrow"><i></i>02 / DECISION LAB</div>
+ <div class="sectionHead"><div><div class="micro eyebrow"><i></i>03 / DECISION LAB</div>
  <h2 data-en="Decision lab">决策实验室</h2></div>
- <p data-en="Take the role of a payments analyst. Trace a change, check the evidence and test a response.">假设你负责一家支付平台的风控。从一次指标异动开始，跟着数据 Agent 查证据、算影响、做判断。</p></div>
+ <p data-en="One pending transfer raises a wider question. Join the risk desk to investigate two weeks of simulated transactions.">一笔待核验的转账，引出了风控团队的另一个问题。打开数据 Agent 返回的两周模拟交易，看看变化究竟发生在哪一组。</p></div>
  <div class="workbench">
   <div class="lab-title"><span><b class="live"></b><strong>Data Agent</strong> <em data-en="Local simulation">本地模拟</em></span><span class="micro">TXN / 0027</span></div>
   <div class="query"><span class="micro">&gt;_</span><h3 data-en="Why did more payments get flagged this week?">本周交易拦截率为什么上升了？</h3></div>
@@ -87,6 +98,8 @@
   <div id="experiment"></div>
  </div>
 </section>
+<section id="handoff" class="section"><div class="ticket"><div><div class="micro eyebrow"><i></i>04 / HUMAN REVIEW　·　0027</div>
+<h2 data-en="Back to the call">回到这通来电</h2></div><div id="receipt" aria-live="polite"></div></div></section>
 <section id="principle">
  <canvas id="vortex" aria-hidden="true"></canvas>
  <div class="idea">
@@ -96,22 +109,24 @@
   <p><strong data-en="People">人</strong><span data-en=" decide.">做最终判断。</span></p>
  </div>
 </section>
+<section id="projects" class="section">
+ <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+ <div class="sectionHead"><div><div class="micro eyebrow"><i></i>05 / FORWARD DEPLOYED ENGINEERING</div><h2 data-en="FDE studio">FDE 项目现场</h2></div>
+ <p data-en="I start with the operator’s next decision and work back to the systems it needs. Open a prototype to test it with synthetic data.">我习惯坐到业务人员身边，从他们要做的下一次判断，倒推产品、模型与基础设施。打开六个交互原型，用模拟数据试一试。</p></div>
+ <div id="works"></div>
+</section>
 <section id="notes" class="section">
- <div class="sectionHead"><div><div class="micro eyebrow"><i></i>03 / FIELD NOTES</div><h2 data-en="Field notes">思维档案</h2></div>
+ <div class="sectionHead"><div><div class="micro eyebrow"><i></i>06 / FIELD NOTES</div><h2 data-en="Field notes">思维档案</h2></div>
   <div class="note-nav"><span class="micro" id="noteCount">01 / 06</span><button class="round" id="prev-note" aria-label="上一篇" data-label="Previous note"><svg class="left"><use href="#arrow"/></svg></button><button class="round" id="next-note" aria-label="下一篇" data-label="Next note"><svg><use href="#arrow"/></svg></button></div>
  </div>
  <div id="arc"></div>
  <p class="rail-tip" data-en="Drag to browse · Select a cover to read">左右拖动浏览 · 点击封面阅读</p>
 </section>
-<section id="about" class="section">
- <div class="sectionHead"><div><div class="micro eyebrow"><i></i>04 / ABOUT &amp; WORK</div><h2 data-en="Hello, I’m Muyan">你好，我是 Muyan</h2></div>
- <p data-en="My projects start with things I want to do myself. I build tools for reading markets, setting up my camera, making motion graphics and practicing a language.">我喜欢从自己要解决的问题动手。看行情、调相机、做动效、练口语，每一次尝试都让我重新考虑，哪些步骤可以交给模型，哪些判断要留给人。</p></div>
- <div id="works"></div>
-</section>
+
 </main>
 <footer>
  <canvas id="ocean" aria-hidden="true"></canvas>
- <div class="verse" data-en="Master things, and be not mastered by them.">物物而不物于物。</div>
+ <div class="verse">Muyan<span>▪</span></div>
  <div class="end"><span class="micro">© MUYAN 2026</span><a href="#home"><span data-en="Back to top">回到顶部</span> <svg class="up"><use href="#arrow"/></svg></a></div>
 </footer>
 <dialog id="reader" aria-labelledby="title"><button class="round" id="close" aria-label="关闭" data-label="Close"><svg><use href="#x"/></svg></button><div id="sheet"></div></dialog>

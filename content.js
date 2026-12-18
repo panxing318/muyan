@@ -117,19 +117,19 @@ const notes = [
   {
     key: 'ENGINEERING',
     title: ['工程思维', 'Engineering'],
-    subtitle: ['写进相机之后，再读一遍', 'Read the settings back'],
+    subtitle: ['断线重连，工单会多一张吗', 'One reconnect, two tickets?'],
     parts: [
       [
-        '返回成功，照片却没变',
-        'A successful call, an unchanged photo',
-        '在 FujiVision 里，生成一套好看的配方只是开头。相机型号、当前模式、物理拨盘都会影响最终结果。我的完成条件是设备回读值与目标参数逐项一致。',
-        'In FujiVision a good recipe is only the beginning. Camera model, current mode and physical dials affect the result. My completion criterion is a parameter-by-parameter match with the camera’s readback.',
+        '坐席按了两次提交',
+        'A second click',
+        '视频突然断线。第一次提交可能已经成功，只是回执丢了。用会话和业务动作生成幂等键，让重试能取回同一张工单。',
+        'When video drops, the first ticket may already exist. Key each submission by session and action so retries can recover its receipt.',
       ],
       [
-        '写之前先想恢复',
-        'Plan the undo first',
-        '保存原档位，校验可写范围，写入后重新读取。遇到不一致就指出具体字段，提供恢复路径。这个顺序也适用于企业 Agent 调用有副作用的工具。',
-        'Save the original slot, validate supported settings, write and read again. On a mismatch, identify the exact setting and offer restoration. The same order helps when an enterprise agent uses a tool with side effects.',
+        '把失败放进测试',
+        'Test the failure',
+        '我会在写入之后、返回之前中断连接，再从另一台设备查这次会话。只生成一张工单、保留完整操作记录、坐席能接着处理，才算通过。',
+        'Drop the connection after the write and before the response. Reopen on a second device and check for a single ticket, a full trail and a resumable session.',
       ],
     ],
   },
@@ -206,65 +206,6 @@ const notes = [
         'Keep the hard cases',
         '把只差一个条件的条款做成困难负样本，单独评测召回和重排。若更大的模型仍旧混淆版本，先检查时间过滤和文档切分，再考虑微调。',
         'Use clauses that differ by one condition as hard negatives. Evaluate retrieval separately from reranking. If a larger model still mixes revisions, inspect date filters and chunking before tuning.',
-      ],
-    ],
-  },
-];
-
-const projects = [
-  {
-    year: '2026',
-    title: 'FujiVision',
-    subtitle: ['富士相机配方与设备控制', 'Camera recipes & device control'],
-    key: 'ANDROID / VISION / PTP',
-    parts: [
-      [
-        '从一束光到一套配方',
-        'From light to recipe',
-        '用手机拍一张参考图，将场景分析转化为富士胶片模拟、色彩和白平衡参数。为 X-T50 校验可写范围，备份后通过 USB 写入自定义档位，再读回确认。',
-        'Turn a phone reference into film simulation, color and white balance. Check the X-T50 profile, back up a custom slot, write via USB and confirm via readback.',
-      ],
-    ],
-  },
-  {
-    year: '2026',
-    title: 'Aether Motion',
-    subtitle: ['可编辑的 SVG 动画', 'Editable SVG motion'],
-    key: 'SVG / JAVASCRIPT / CLI',
-    parts: [
-      [
-        '让动画文件记住它如何生成',
-        'Files that remember their settings',
-        '输入项目名，选择场景与节奏，导出可独立播放的 SVG 封面。参数和动画一起保存在文件里，把它重新拖进编辑器就能接着改。',
-        'Enter a project name and choose a scene and tempo. The exported animated SVG contains its settings, so dropping it back into the editor restores the design.',
-      ],
-    ],
-  },
-  {
-    year: '2026',
-    title: 'AlphaView Pro',
-    subtitle: ['多市场行情与复盘', 'Multi-market analysis'],
-    key: 'TYPESCRIPT / REACT / SUPABASE',
-    parts: [
-      [
-        '从市场全景到一根 K 线',
-        'From a market to a single candle',
-        '把股票、基金、ETF、黄金和指数放进同一个工作台。自选列表连接多周期行情图表、技术指标与提醒记录，方便从一次价格异动回看当时的市场。',
-        'Bring stocks, funds, ETFs, gold and indices together. Watchlists lead to timeframe charts, indicators and alert history so a price change can be reviewed in context.',
-      ],
-    ],
-  },
-  {
-    year: '2025',
-    title: 'VocaVerse',
-    subtitle: ['语音识别与情境对话', 'Speech & adaptive dialogue'],
-    key: 'WHISPER / GPT / TTS',
-    parts: [
-      [
-        '让下一句跟着回答走',
-        'Let the answer shape the next question',
-        '把语音识别、生成式对话和发音反馈连起来。练习者可以从日常情景或模拟面试开始，让上一句的实际表达决定下一次追问。',
-        'Connect recognition, generated dialogue and pronunciation feedback. Practice an everyday conversation or a mock interview with follow-ups shaped by what was actually said.',
       ],
     ],
   },

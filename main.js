@@ -31,7 +31,8 @@ const home = $('#home'),
   bottom = $('.bottom'),
   arch = $('.architecture'),
   night = $('#night'),
-  axis = $('#axis');
+  call = $('#call'),
+  mapPanel = $('#map');
 const links = $$('nav a');
 let inScene = false,
   scrollFrame,
@@ -42,31 +43,32 @@ function updateChapter(i) {
   chapter = i;
   const c = systems[i];
   $$('#steps button').forEach((b, j) => b.setAttribute('aria-pressed', i === j));
-  $('#architecture-copy').innerHTML =
-    '<div class="enter"><h2>' + c.title[lang] + '</h2><p>' + c.summary[lang] + '</p></div>';
-  $('#axis span').textContent = micro(i) + ' / ' + c.key;
+  $('#architecture-copy').innerHTML = '<div class="enter"><h2>' + c.title[lang] + '</h2></div>';
+  showMap(i);
 }
 function goToChapter(i) {
-  const y = ((home.offsetHeight - stage.offsetHeight) * [1.13, 2.07, 3.15][i]) / 3.35;
+  const y = ((home.offsetHeight - stage.offsetHeight) * [2.13, 3.07, 4.15][i]) / 4.35;
   window.scrollTo({ top: y, behavior: reduced.matches ? 'instant' : 'smooth' });
 }
 function syncScroll() {
   scrollFrame = null;
   const y = scrollY,
     travel = home.offsetHeight - stage.offsetHeight;
-  const p = (progress = clamp(y / travel, 0, 1) * 3.35),
-    small = innerWidth <= 760 && innerHeight > 560;
+  const p = (progress = clamp(y / travel, 0, 1) * 4.35),
+    small = innerWidth <= 760 && innerHeight > 570;
   const a = ease((p - 0.04) / 0.905),
     d = ease((p - 0.13) / 0.32),
     introAlpha = 1 - ease(p / 0.45),
-    archAlpha = ease((p - 0.52) / 0.36);
-  const i = p < 1.63 ? 0 : p < 2.62 ? 1 : 2;
+    callAlpha = ease((p - 0.46) / 0.4) * (1 - ease((p - 1.19) / 0.33)),
+    archAlpha = ease((p - 1.51) / 0.35);
+  const i = p < 2.63 ? 0 : p < 3.62 ? 1 : 2;
   if (chapter !== i) updateChapter(i);
   if (p > 0 || inScene) {
     if (!inScene || p === 0) engine.reset();
-    if (p < 1.27) engine.scroll(shape, 3, ease((p - 0.04) / 0.91), d);
-    else if (p < 2.31) engine.scroll(3, 4, ease((p - 1.28) / 0.69), d);
-    else engine.scroll(4, 5, ease((p - 2.32) / 0.65), d);
+    if (p < 1.14) engine.scroll(shape, 1, ease((p - 0.04) / 0.91), d);
+    else if (p < 2.27) engine.scroll(1, 3, ease((p - 1.14) / 0.77), d);
+    else if (p < 3.31) engine.scroll(3, 4, ease((p - 2.28) / 0.69), d);
+    else engine.scroll(4, 5, ease((p - 3.32) / 0.65), d);
   }
   inScene = p > 0;
   const zoom = reduced.matches ? 1 : 1 + 0.125 * Math.sin(a * Math.PI);
@@ -81,22 +83,32 @@ function syncScroll() {
   intro.style.opacity = introAlpha;
   intro.style.translate = '0 ' + -70 * (1 - introAlpha) + 'px';
   bottom.style.opacity = introAlpha;
-  axis.style.opacity = arch.style.opacity = archAlpha;
+  call.style.opacity = callAlpha;
+  call.inert = callAlpha < 0.35;
+  call.style.translate = '0 ' + (reduced.matches ? 0 : 45 * (1 - callAlpha) * (p < 1 ? 1 : -1)) + 'px';
+  art.style.opacity = 1 - 0.64 * archAlpha - 0.18 * callAlpha;
+  mapPanel.style.opacity = arch.style.opacity = archAlpha;
+  mapPanel.style.transform =
+    'translateY(-50%) scale(' + (reduced.matches ? 1 : 0.83 + 0.17 * archAlpha) + ')';
+  mapPanel.inert = archAlpha < 0.35;
+  journeyScroll(p, travel);
   arch.style.translate = '0 ' + 40 * (1 - archAlpha) + 'px';
   intro.inert = bottom.inert = p > 0.3;
-  arch.inert = p < 0.55;
+  arch.inert = mapPanel.inert;
   header.classList.toggle('dark', p > 0.3 && y < travel + stage.clientHeight - 48);
   header.classList.toggle('solid', y > 26);
   $('#progress').style.transform =
     'scaleX(' + clamp(y / (document.documentElement.scrollHeight - innerHeight)) + ')';
-  const idx =
-    $('#about').getBoundingClientRect().top < innerHeight * 0.43
+  const passed = (id) => $(id).getBoundingClientRect().top < innerHeight * 0.43;
+  const idx = passed('#notes')
+    ? 5
+    : passed('#projects')
       ? 4
-      : $('#notes').getBoundingClientRect().top < innerHeight * 0.43
+      : passed('#lab')
         ? 3
-        : $('#lab').getBoundingClientRect().top < innerHeight * 0.43
+        : p > 1.53
           ? 2
-          : p > 0.5
+          : p > 0.48
             ? 1
             : 0;
   if (idx !== lastNav) {
@@ -170,6 +182,7 @@ function labels() {
   $('#lang').setAttribute('aria-label', L('View in English', '切换到中文'));
   $('#steps').innerHTML = systems.map((c) => '<button>' + c.tab[lang] + '</button>').join('');
   $$('#steps button').forEach((b, i) => (b.onclick = () => goToChapter(i)));
+  startJourney();
   updateChapter(Math.max(0, chapter));
   renderLab();
   renderStories();
@@ -427,13 +440,14 @@ function renderLab() {
     renderLab();
     $('#advance').focus({ preventScroll: true });
   };
+  if ($('#receipt')) receipt();
   if (step === 2) {
     const slider = $('#share');
     slider.oninput = () => {
       share = +slider.value;
       const r = share / 100,
         o = (1 - r) * rate(base[1][0]) + r * rate(base[1][1]);
-      $('output').textContent = share + '%';
+      $('#experiment output').textContent = share + '%';
       $('#projected').textContent = pct(o);
       $('#impact').textContent = L(
         '预计拦截约 ' + Math.round(now.n * o) + ' 笔，相对本周观察值变化 ' + pp(o - rate(now)) + '。',
@@ -606,23 +620,7 @@ function renderStories() {
         ignoreClick = false;
       }),
   );
-  $('#works').innerHTML = projects
-    .map(
-      (p, i) =>
-        '<button class="work" aria-haspopup="dialog"><span class="micro">0' +
-        (i + 1) +
-        '</span><strong>' +
-        p.title +
-        '</strong><span>' +
-        p.subtitle[lang] +
-        '</span><span class="micro">' +
-        p.year +
-        '</span>' +
-        icon('plus') +
-        '</button>',
-    )
-    .join('');
-  $$('.work').forEach((b, i) => (b.onclick = () => read('work', i)));
+  studio();
   arrange();
   redraw();
 }
@@ -633,13 +631,14 @@ function read(g, i) {
   group = g;
   item = i;
   const o = groups[g][i];
+  dialog.classList.toggle('sandbox', g === 'work');
   $('#sheet').innerHTML =
     '<div class="eyebrow micro"><i></i>' +
     micro(i) +
     ' / ' +
     o.key +
     '</div><h2 id="title">' +
-    (g === 'work' ? o.title : o.title[lang]) +
+    o.title[lang] +
     '</h2>' +
     (o.subtitle ? '<p class="dek">' + o.subtitle[lang] + '</p>' : '') +
     (g === 'note' && i >= 4 ? '<div id="mini"></div>' : '') +
@@ -657,7 +656,8 @@ function read(g, i) {
         : L('下一层', 'Next layer')) +
     icon('arrow') +
     '</button>';
-  if ($('#mini')) mini(i);
+  if (g === 'work') prototypeView(i);
+  else if ($('#mini')) mini(i);
   $('#pageNext').onclick = () => page(1);
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
@@ -685,12 +685,12 @@ document.addEventListener('keydown', (e) => {
     $('#menu').focus();
     return;
   }
-  if (e.defaultPrevented || e.metaKey || e.altKey || e.ctrlKey || e.target.matches('input')) return;
+  if (e.defaultPrevented || e.metaKey || e.altKey || e.ctrlKey || e.target.matches('input,select')) return;
   const direction = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
   if (!direction) return;
   if (dialog.open) page(direction);
   else if (progress < 0.1) changeShape(direction);
-  else if (progress > 0.6 && scrollY < home.offsetHeight - innerHeight * 0.68)
+  else if (progress > 1.6 && scrollY < home.offsetHeight - innerHeight * 0.68)
     goToChapter(mod(chapter + direction, 3));
 });
 
@@ -907,7 +907,7 @@ const revealObserver = new IntersectionObserver(
   },
   { threshold: 0.1 },
 );
-$$('.sectionHead,.workbench,.work').forEach((el) => revealObserver.observe(el));
+$$('.sectionHead,.workbench,.ticket').forEach((el) => revealObserver.observe(el));
 
 // Small, transparent teaching models. Values and labels are illustrative.
 function mini(i) {
