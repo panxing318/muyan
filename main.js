@@ -1,237 +1,1006 @@
 'use strict';
-const $ = (s, el=document) => el.querySelector(s);
-const $$ = (s, el=document) => [...el.querySelectorAll(s)];
+const $ = (s, r = document) => r.querySelector(s),
+  $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const icon = id => '<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
-const number = i => String(i+1).padStart(2,'0');
-const projects = [
-  {
-    title:'FujiVision', repo:'fujivision', year:2026, image:'fuji',
-    tag:['光律 · AI 相机配方','Computational photography'],
-    tools:['Android','Java','Vision AI','USB / PTP'],
-    text:[
-      ['看到喜欢的光线时，我想把那种感觉直接带进相机。光律从一张参考照片出发，分析场景，再把色彩、明暗和白平衡整理成一套富士直出配方。','相机能不能正确执行这套配方，和画面本身一样重要。在 X-T50 上，可以通过 USB 写入 C1 到 C7 自定义档位。写入前备份，写入后回读核对，试完还能恢复原来的设置。'],
-      ['When I see a particular light, I want to carry that feeling straight into the camera. FujiVision looks at a reference shot and turns its color, contrast and white balance into a Fujifilm recipe.','The last step happens on the camera itself. On the X-T50, the app can write to custom slots C1 through C7 over USB. It backs up the settings first, reads them back to verify the change and lets me restore my previous look.']
-    ]
-  },
-  {
-    title:'Aether Motion', repo:'aether-motion', year:2026, visual:'torus',
-    tag:['创意编程 · SVG 动效','Creative coding · SVG motion'],
-    tools:['SVG','JavaScript','Node.js','CLI'],
-    live:'https://panxing318.github.io/aether-motion/#covers',
-    text:[
-      ['一张 GitHub 项目封面能不能像一段片头，打开就动起来？在 Aether Motion 里，输入仓库名，选好场景、颜色和节奏，就能导出一张自带动画的 SVG。','我把编辑参数也留在文件里。以后想换字或调速度，把它拖回编辑器就能接着做。封面本身不需要脚本、外部字体或在线渲染服务。'],
-      ['Could a GitHub README open like the title sequence of a film? Aether Motion takes a repository name, a scene, a palette and a tempo, then renders a self-contained animated SVG.','The file carries its own editing settings. Drop it back into the editor to change the title or speed. The cover needs no scripts, remote fonts or rendering service.']
-    ]
-  },
-  {
-    title:'AlphaView Pro', repo:'AlphaView', year:2026, image:'alpha',
-    tag:['金融科技 · 多市场看盘终端','Fintech · Market terminal'],
-    tools:['React','TypeScript','Supabase','Recharts'],
-    text:[
-      ['看行情时，我常在两个尺度之间切换。先看看整个市场在动什么，再回到某一根 K 线，追问当时发生了什么。AlphaView 把 A 股、ETF、基金、黄金、美股和指数放进同一个工作台。','从自选列表进入多周期图表，叠加成交量和技术指标，再回看提醒与 AI 复盘。每一步都围绕一个问题展开，这次变化值得继续跟踪吗？'],
-      ['I move between two scales when I look at markets. I start with the wider picture, then return to a single candle to see what happened. AlphaView brings Chinese and US stocks, ETFs, funds, gold and indices into one workspace.','A watchlist opens into multi-timeframe charts, volume and indicators. Alerts and AI-assisted reviews give me a way to revisit a move and decide what deserves a closer look.']
-    ]
-  },
-  {
-    title:'VocaVerse', repo:'VocaVerse', year:2025, visual:'voice',
-    tag:['语音交互 · AI 语言练习','Speech · AI language practice'],
-    tools:['Whisper','GPT-4','TTS'],
-    text:[
-      ['能跟读一句话，却未必能接住对方的下一个问题。我想给口语练习加一点意外，让下一轮对话随着刚说出口的内容改变。','VocaVerse 把语音识别、生成式对话与发音反馈连在一起。可以从日常情景开始，也可以模拟一场面试，沿着自己的回答继续追问。'],
-      ['Repeating a sentence is one thing. Responding to an unexpected follow-up is harder. I wanted my language practice to change direction with the answers I actually gave.','VocaVerse connects speech recognition, generative dialogue and pronunciation feedback. Start with a daily situation or a mock interview and let each answer shape the next question.']
-    ]
-  }
-];
+const engine = fieldEngine($('#field'), $('#typefield'), reduced);
 
-let lang=0, scene=0, selected=-1, playing=false;
-const names=[['雪山','潮汐','光门'],['Summit','Tide','Portal']];
-const dialog=$('#project');
-const gallery=$('#gallery');
-const header=$('#header');
-const hero=$('#home');
-const navLinks=$$('nav a');
-const sections=$$('main>section');
-const sound=$('#sound');
-const choose=(zh,en)=> lang ? en : zh;
-
-const reveal = new IntersectionObserver(entries=>{
-  for(const entry of entries) if(entry.isIntersecting){
-    entry.target.classList.remove('waiting');
-    reveal.unobserve(entry.target);
-  }
-},{rootMargin:'50px 0px'});
-function watchReveal(){
-  $$('.reveal').forEach(el=>{
-    if(el.getBoundingClientRect().top>innerHeight && !reduced.matches) {
-      el.classList.add('waiting');
-      reveal.observe(el);
-    }
-  });
-}
-
-function artwork(p) {
-  const view = p.image ? '<img src="assets/'+p.image+'.webp" alt="" loading="lazy">' :
-    '<canvas data-art="'+p.visual+'"></canvas>';
-  return '<span class="visual" aria-hidden="true">'+view+'</span>';
-}
-function displayPieces(){
-  gallery.innerHTML=projects.map((p,i)=>
-    '<button class="piece reveal" aria-haspopup="dialog" data-project="'+i+'">'+artwork(p)+
-    '<span class="piece-info"><span><strong>'+p.title+'</strong><small>'+p.tag[lang]+
-    '</small></span><span class="year mono">'+p.year+'</span>'+icon('ne')+'</span></button>'
-  ).join('');
-  window.dispatchEvent(new Event('gallerychange'));
-}
-const ext=' target="_blank" rel="noopener noreferrer"';
-function showProject(i){
-  selected=i;
-  const p=projects[i];
-  const mainLink=p.live || 'https://github.com/panxing318/'+p.repo;
-  $('#detail').innerHTML=artwork(p)+'<div class="story"><div class="kicker mono">'+number(i)+' / '+p.year+
-    '</div><h2 id="project-title">'+p.title+'</h2>'+p.text[lang].map(t=>'<p>'+t+'</p>').join('')+
-    '<div class="stack mono">'+p.tools.map(t=>'<span>'+t+'</span>').join('')+'</div>'+
-    '<div class="links"><a class="cta" href="'+mainLink+'"'+ext+'>'+
-    (p.live?choose('打开编辑器','Try editor'):choose('查看项目','View project'))+icon('ne')+'</a>'+
-    (p.live?'<a href="https://github.com/panxing318/'+p.repo+'"'+ext+'>GitHub '+icon('ne')+'</a>':'')+
-    '<button id="another">'+choose('下一个','Next')+' '+icon('right')+'</button></div></div>';
-  if(!dialog.open) dialog.showModal();
-  dialog.scrollTop=0;
-  $('#dismiss').focus({preventScroll:true});
-  $('#another').onclick=()=>showProject((i+1)%projects.length);
-  window.dispatchEvent(new Event('gallerychange'));
-}
-gallery.addEventListener('click',e=>{
-  const piece=e.target.closest('.piece');
-  if(piece)showProject(Number(piece.dataset.project));
-});
-dialog.onclick=e=>{
-  const r=dialog.getBoundingClientRect();
-  if(e.target===dialog && (e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.close();
+let lang = 0,
+  shape = 0,
+  chapter = -1,
+  step = 0,
+  volumeOn = false,
+  player;
+try {
+  lang = Number(localStorage.getItem('muyan-language') === '1');
+} catch {}
+const L = (zh, en) => (lang ? en : zh);
+const micro = (n) => ('0' + (n + 1)).slice(-2);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = (x) => {
+  x = clamp(x);
+  return x * x * (3 - 2 * x);
 };
-$('#dismiss').onclick=()=>dialog.close();
-dialog.onclose=()=>{selected=-1;$('#detail').replaceChildren();window.dispatchEvent(new Event('gallerychange'))};
-$$('.layout').forEach((b,i)=>b.onclick=()=>{
-  $$('.layout').forEach(el=>el.setAttribute('aria-pressed',el===b));
-  gallery.classList.toggle('list',!!i);
-});
-
-function syncScene(){
-  $$('.scene').forEach((el,i)=>el.classList.toggle('active',i===scene));
-  $('#num').textContent=number(scene);
-  $('#caption').textContent=number(scene)+' / '+names[lang][scene];
-  $('.track i').style.transform='translateX('+(scene*100)+'%)';
-  if(audio) audio.setScene(scene);
+const icon = (name, cls = '') =>
+  '<svg aria-hidden="true" class="' + cls + '"><use href="#' + name + '"/></svg>';
+const arrow = icon('arrow', 'ne');
+const home = $('#home'),
+  header = $('header'),
+  stage = $('.theatre'),
+  art = $('#artboard'),
+  intro = $('.intro'),
+  bottom = $('.bottom'),
+  arch = $('.architecture'),
+  night = $('#night'),
+  axis = $('#axis');
+const links = $$('nav a');
+let inScene = false,
+  scrollFrame,
+  progress = 0,
+  lastNav = -1;
+const dialog = $('#reader');
+function updateChapter(i) {
+  chapter = i;
+  const c = systems[i];
+  $$('#steps button').forEach((b, j) => b.setAttribute('aria-pressed', i === j));
+  $('#architecture-copy').innerHTML =
+    '<div class="enter"><h2>' + c.title[lang] + '</h2><p>' + c.summary[lang] + '</p></div>';
+  $('#axis span').textContent = micro(i) + ' / ' + c.key;
 }
-function move(step){scene=(scene+step+3)%3;syncScene()}
-$('#next').onclick=()=>move(1);
-$('#prev').onclick=()=>move(-1);
-let touch;
-hero.addEventListener('touchstart',e=>{touch=e.touches.length===1?e.touches[0]:null},{passive:true});
-hero.addEventListener('touchend',e=>{
-  if(!touch)return;
-  const dx=e.changedTouches[0].clientX-touch.clientX;
-  const dy=e.changedTouches[0].clientY-touch.clientY;
-  if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)*1.6)move(dx<0?1:-1);
-  touch=null;
-},{passive:true});
-function menu(open){
-  document.body.classList.toggle('expanded',open);
-  $('#menu').setAttribute('aria-expanded',open);
-  $('main').inert=open;
-  $('footer').inert=open;
+function goToChapter(i) {
+  const y = ((home.offsetHeight - stage.offsetHeight) * [1.13, 2.07, 3.15][i]) / 3.35;
+  window.scrollTo({ top: y, behavior: reduced.matches ? 'instant' : 'smooth' });
 }
-$('#menu').onclick=()=>menu(!document.body.classList.contains('expanded'));
-$$('header a').forEach(a=>a.addEventListener('click',()=>menu(false)));
-document.addEventListener('keydown',e=>{
-  if(e.key==='Escape' && document.body.classList.contains('expanded')){menu(false);$('#menu').focus()}
-  if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input')||document.body.classList.contains('expanded'))return;
-  const step=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;
-  if(!step)return;
-  if(dialog.open)showProject((selected+step+projects.length)%projects.length);
-  else if(scrollY<hero.clientHeight*.55)move(step);
+function syncScroll() {
+  scrollFrame = null;
+  const y = scrollY,
+    travel = home.offsetHeight - stage.offsetHeight;
+  const p = (progress = clamp(y / travel, 0, 1) * 3.35),
+    small = innerWidth <= 760 && innerHeight > 560;
+  const a = ease((p - 0.04) / 0.905),
+    d = ease((p - 0.13) / 0.32),
+    introAlpha = 1 - ease(p / 0.45),
+    archAlpha = ease((p - 0.52) / 0.36);
+  const i = p < 1.63 ? 0 : p < 2.62 ? 1 : 2;
+  if (chapter !== i) updateChapter(i);
+  if (p > 0 || inScene) {
+    if (!inScene || p === 0) engine.reset();
+    if (p < 1.27) engine.scroll(shape, 3, ease((p - 0.04) / 0.91), d);
+    else if (p < 2.31) engine.scroll(3, 4, ease((p - 1.28) / 0.69), d);
+    else engine.scroll(4, 5, ease((p - 2.32) / 0.65), d);
+  }
+  inScene = p > 0;
+  const zoom = reduced.matches ? 1 : 1 + 0.125 * Math.sin(a * Math.PI);
+  art.style.left = (small ? 50 : 71.5 - 44 * a) + '%';
+  art.style.top = (small ? 67 - 38 * a : 49 + 2 * a) + '%';
+  art.style.transform = 'translate(-50%,-50%) scale(' + zoom + ')';
+  $('#shadow').style.opacity = 1 - d;
+  $('.drag-note').style.visibility = p > 0.1 ? 'hidden' : '';
+  night.style.opacity = d;
+  $('.gateMark').style.opacity = reduced.matches ? 0 : ease((p - 0.36) / 0.09) * (1 - ease((p - 0.54) / 0.1));
+  art.style.opacity = p > 0.9 ? 1 : 0.96 + 0.04 * Math.cos(2 * Math.PI * p);
+  intro.style.opacity = introAlpha;
+  intro.style.translate = '0 ' + -70 * (1 - introAlpha) + 'px';
+  bottom.style.opacity = introAlpha;
+  axis.style.opacity = arch.style.opacity = archAlpha;
+  arch.style.translate = '0 ' + 40 * (1 - archAlpha) + 'px';
+  intro.inert = bottom.inert = p > 0.3;
+  arch.inert = p < 0.55;
+  header.classList.toggle('dark', p > 0.3 && y < travel + stage.clientHeight - 48);
+  header.classList.toggle('solid', y > 26);
+  $('#progress').style.transform =
+    'scaleX(' + clamp(y / (document.documentElement.scrollHeight - innerHeight)) + ')';
+  const idx =
+    $('#about').getBoundingClientRect().top < innerHeight * 0.43
+      ? 4
+      : $('#notes').getBoundingClientRect().top < innerHeight * 0.43
+        ? 3
+        : $('#lab').getBoundingClientRect().top < innerHeight * 0.43
+          ? 2
+          : p > 0.5
+            ? 1
+            : 0;
+  if (idx !== lastNav) {
+    links.forEach((l, j) =>
+      j === idx ? l.setAttribute('aria-current', 'location') : l.removeAttribute('aria-current'),
+    );
+    lastNav = idx;
+  }
+  const principle = $('#principle').getBoundingClientRect();
+  tunnel = clamp((innerHeight - principle.top) / (innerHeight + principle.height));
+  if (principle.top < innerHeight && principle.bottom > 0) {
+    $$('.idea p').forEach((row, j) => {
+      const a = reduced.matches ? 1 : ease((tunnel - 0.06 - j * 0.07) / 0.23);
+      row.style.opacity = 0.14 + 0.86 * a;
+      row.style.transform = 'translate(' + (1 - a) * (j % 2 ? 86 : -86) + 'px,' + (1 - a) * 58 + 'px)';
+    });
+  }
+  const notesTop = $('#notes').getBoundingClientRect().top;
+  if (notesTop < innerHeight * 1.5 && notesTop > -innerHeight * 1.8) {
+    const ratio = clamp((innerHeight - notesTop) / innerHeight);
+    arcRise = reduced.matches ? 1 : ease((ratio - 0.08) / 0.74);
+    arrange();
+  }
+  const rect = $('footer').getBoundingClientRect();
+  footerProgress = clamp((innerHeight - rect.top) / rect.height);
+  $('.verse').style.transform = reduced.matches ? '' : 'translateY(' + (1 - footerProgress) * 64 + 'px)';
+  if (reduced.matches) {
+    drawOcean(0);
+    drawVortex(0);
+  }
+}
+function schedule() {
+  if (!scrollFrame) scrollFrame = requestAnimationFrame(syncScroll);
+}
+window.addEventListener('scroll', schedule, { passive: true });
+window.addEventListener('resize', () => {
+  if (innerWidth > 760) menu(false);
+  schedule();
+  arrange();
+  redraw();
 });
-function onScroll(){
-  header.classList.toggle('pinned',scrollY>50);
-  let idx=sections.findLastIndex(s=>s.getBoundingClientRect().top<=innerHeight*.38);
-  if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)idx=3;
-  navLinks.forEach((a,i)=>{
-    if(i===idx)a.setAttribute('aria-current','location');
-    else a.removeAttribute('aria-current');
+function menu(open) {
+  document.body.classList.toggle('menu-open', open);
+  $('#menu').setAttribute('aria-expanded', open);
+  $('main').inert = $('footer').inert = open;
+}
+$('#menu').onclick = () => menu(!document.body.classList.contains('menu-open'));
+$$('header a').forEach((l) => l.addEventListener('click', () => menu(false)));
+function changeShape(delta) {
+  shape = (shape + delta + 3) % 3;
+  $('#serial').textContent = micro(shape);
+  $('.fig').style.setProperty('--step', 100 * shape + '%');
+  $('#formName').textContent = ['NEURAL KNOT', 'LATENT ORB', 'DATA TORUS'][shape];
+  engine.change(shape);
+  if (player) player.tune(shape);
+}
+$('#back').onclick = () => changeShape(-1);
+$('#next').onclick = () => changeShape(1);
+$('#inside').onclick = () => read('system', chapter);
+function labels() {
+  document.documentElement.lang = lang ? 'en' : 'zh-CN';
+  document.title = L('Muyan — 企业智能架构、数据与金融科技', 'Muyan — AI Systems, Data & Fintech');
+  $$('[data-en]').forEach((el) => {
+    el.dataset.zh ??= el.textContent;
+    el.textContent = lang ? el.dataset.en : el.dataset.zh;
   });
-  if(scrollY<hero.clientHeight && !reduced.matches)
-    $('.landscape').style.transform='translateY('+scrollY*.22+'px)';
+  $$('[data-label]').forEach((el) => {
+    el.dataset.cn ??= el.getAttribute('aria-label');
+    el.setAttribute('aria-label', lang ? el.dataset.label : el.dataset.cn);
+  });
+  $('#lang').setAttribute('aria-label', L('View in English', '切换到中文'));
+  $('#steps').innerHTML = systems.map((c) => '<button>' + c.tab[lang] + '</button>').join('');
+  $$('#steps button').forEach((b, i) => (b.onclick = () => goToChapter(i)));
+  updateChapter(Math.max(0, chapter));
+  renderLab();
+  renderStories();
+  updateSound();
+  schedule();
 }
-window.addEventListener('scroll',onScroll,{passive:true});
-window.addEventListener('resize',()=>{if(innerWidth>700)menu(false);onScroll()});
-
-function soundLabel(){
-  const label=playing?choose('关闭环境音','Mute ambient sound'):choose('开启环境音','Enable ambient sound');
-  sound.setAttribute('aria-label',label);
-  sound.title=label;
-  sound.setAttribute('aria-pressed',playing);
+$('#lang').onclick = () => {
+  lang = 1 - lang;
+  labels();
+  try {
+    localStorage.setItem('muyan-language', String(lang));
+  } catch {}
+};
+function updateSound() {
+  const label = volumeOn ? L('关闭环境音', 'Mute ambience') : L('开启环境音', 'Enable ambience');
+  $('#sound').title = label;
+  $('#sound').setAttribute('aria-label', label);
+  $('#sound').setAttribute('aria-pressed', volumeOn);
 }
-function soundscape(){
-  const ctx=new AudioContext(), volume=ctx.createGain(), filter=ctx.createBiquadFilter();
-  volume.gain.value=0;
-  volume.connect(ctx.destination);
-  filter.type='lowpass';
-  filter.connect(volume);
-  const noise=ctx.createBuffer(1,ctx.sampleRate*6,ctx.sampleRate);
-  const values=noise.getChannelData(0);
-  for(let i=0;i<values.length;i++)values[i]=Math.random()-.5;
-  const wind=ctx.createBufferSource();
-  wind.buffer=noise;wind.loop=true;wind.connect(filter);wind.start();
-  const layers=[.1,.045,.024,.018].map((level,i)=>{
-    const tone=ctx.createOscillator(), gain=ctx.createGain(), lfo=ctx.createOscillator(), depth=ctx.createGain();
-    tone.connect(gain).connect(volume);gain.gain.value=level;
-    lfo.frequency.value=.045+i*.028;depth.gain.value=level*.6;
-    lfo.connect(depth).connect(gain.gain);lfo.start();tone.start();return tone;
+function synth() {
+  const ac = new AudioContext(),
+    amp = ac.createGain();
+  amp.gain.value = 0;
+  amp.connect(ac.destination);
+  const voices = [0.09, 0.06, 0.042, 0.021, 0.012].map((level, i) => {
+    const o = ac.createOscillator(),
+      g = ac.createGain(),
+      lfo = ac.createOscillator(),
+      depth = ac.createGain();
+    o.connect(g).connect(amp);
+    g.gain.value = level;
+    depth.gain.value = level * 0.72;
+    lfo.frequency.value = 0.06 + 0.027 * i;
+    lfo.connect(depth).connect(g.gain);
+    lfo.start();
+    o.start();
+    return o;
   });
   return {
-    async toggle(on){
-      if(on)await ctx.resume();
-      volume.gain.setTargetAtTime(on ? .37 : 0,ctx.currentTime,.24);
-      if(!on)setTimeout(()=>{if(!playing||document.hidden)ctx.suspend()},1300);
+    tune(i) {
+      const base = [110, 98, 130.81][i];
+      voices.forEach((o, n) =>
+        o.frequency.setTargetAtTime(base * [1, 1.5, 2, 2.25, 3][n], ac.currentTime, 0.37),
+      );
     },
-    setScene(i){
-      const chords=[[110,165,220,329.63],[98,146.83,220,293.66],[130.81,164.81,196,329.63]];
-      filter.frequency.setTargetAtTime([480,880,260][i],ctx.currentTime,.6);
-      layers.forEach((o,j)=>o.frequency.setTargetAtTime(chords[i][j],ctx.currentTime,.35));
-    }
+    set(on) {
+      if (on) ac.resume();
+      amp.gain.setTargetAtTime(on ? 0.53 : 0, ac.currentTime, 0.18);
+      if (!on)
+        setTimeout(() => {
+          if (!volumeOn || document.hidden) ac.suspend();
+        }, 1150);
+    },
   };
 }
-let audio;
-sound.onclick=async()=>{
-  if(!audio){audio=soundscape();audio.setScene(scene)}
-  playing=!playing;
-  soundLabel();
-  await audio.toggle(playing);
+$('#sound').onclick = () => {
+  player ??= synth();
+  volumeOn = !volumeOn;
+  player.tune(shape);
+  player.set(volumeOn);
+  updateSound();
 };
-document.addEventListener('visibilitychange',()=>{if(playing)audio.toggle(!document.hidden)});
+document.addEventListener('visibilitychange', () => {
+  if (player) player.set(!document.hidden && volumeOn);
+});
 
-function setLanguage(i){
-  lang=i;
-  document.documentElement.lang=lang?'en':'zh-CN';
-  document.title=choose('Muyan — 创意编程、AI 系统与数据智能','Muyan — Creative Coding, AI Systems & Data');
-  $$('[data-en]').forEach(el=>{
-    el.dataset.zh??=el.textContent;
-    el.textContent=el.dataset[lang?'en':'zh'];
-  });
-  $$('[data-label]').forEach(el=>{
-    el.dataset.cn??=el.getAttribute('aria-label');
-    el.setAttribute('aria-label',lang?el.dataset.label:el.dataset.cn);
-  });
-  $('#lang').setAttribute('aria-label',choose('View in English','切换到中文'));
-  $$('.piece-info small').forEach((s,i)=>s.textContent=projects[i].tag[lang]);
-  soundLabel();syncScene();onScroll();
-  window.dispatchEvent(new Event('languagechange'));
+// A deterministic local case. Both the plotted values and the decomposition
+// come from the same four records. No network, generated SQL or external API.
+const base = [
+  [
+    { n: 9000, b: 90 },
+    { n: 1000, b: 80 },
+  ],
+  [
+    { n: 7500, b: 90 },
+    { n: 2500, b: 200 },
+  ],
+];
+const rate = (o) => o.b / o.n;
+const total = (rows) => rows.reduce((a, r) => ({ n: a.n + r.n, b: a.b + r.b }), { n: 0, b: 0 });
+const [old, now] = base.map(total);
+const whatIf = base[1].reduce((sum, o, i) => sum + o.n * rate(base[0][i]), 0);
+const mix = whatIf / now.n - rate(old),
+  within = rate(now) - whatIf / now.n;
+const pct = (x, d = 2) => (100 * x).toFixed(d) + '%';
+const pp = (x) => (x >= 0 ? '+' : '') + (x * 100).toFixed(2) + L(' 个百分点', ' pp');
+const format = (x) => Math.round(x).toLocaleString('en-US');
+let share = 25;
+function renderLab() {
+  const names = [L('核对口径', 'Definition'), L('拆解变化', 'Attribution'), L('情景模拟', 'Scenario')];
+  $('.lab-steps').innerHTML = names
+    .map(
+      (name, i) =>
+        '<button aria-pressed="' +
+        (i === step) +
+        '"><span class="micro">' +
+        micro(i) +
+        '</span>' +
+        name +
+        '</button>',
+    )
+    .join('');
+  $$('.lab-steps button').forEach(
+    (b, j) =>
+      (b.onclick = () => {
+        step = j;
+        renderLab();
+        $$('.lab-steps button')[j].focus({ preventScroll: true });
+      }),
+  );
+  const rows = [
+    ...base[0].map((r, i) => [
+      L(['常用设备', '新设备'][i], ['Known device', 'New device'][i]),
+      r,
+      base[1][i],
+    ]),
+    [L('合计', 'Total'), old, now],
+  ];
+  let figure, body, meta;
+  if (step === 0) {
+    figure =
+      '<div class="table-wrap"><table><thead><tr><th>' +
+      L('交易分组', 'Segment') +
+      '</th><th>' +
+      L('上周', 'Last week') +
+      '</th><th>' +
+      L('本周', 'This week') +
+      '</th></tr></thead><tbody>' +
+      rows
+        .map(
+          ([label, ...cells]) =>
+            '<tr><td>' +
+            label +
+            '</td>' +
+            cells
+              .map(
+                (c) => '<td><b>' + pct(rate(c)) + '</b><small>' + c.b + ' / ' + format(c.n) + '</small></td>',
+              )
+              .join('') +
+            '</tr>',
+        )
+        .join('') +
+      '</tbody></table><small>' +
+      L(
+        '单元格显示拦截率和拦截笔数 / 交易总笔数。',
+        'Each cell shows the rate and flagged / total transactions.',
+      ) +
+      '</small></div>';
+    meta = L('两周各 10,000 笔交易', '10,000 payments each week');
+    body =
+      '<h4>' +
+      pct(rate(old)) +
+      ' <span>→</span> ' +
+      pct(rate(now)) +
+      '</h4><p>' +
+      L(
+        '本周多拦截了 120 笔。新设备的拦截率保持在 8%，但它在交易中的占比从 10% 变成了 25%。如果设备结构不变，结果会怎样？',
+        'There were 120 more flags. The new-device flag rate held at 8%, but its share of traffic rose from 10% to 25%. How much of the increase came from that shift?',
+      ) +
+      '</p>';
+  } else if (step === 1) {
+    const b = [rate(old), mix, within, rate(now)],
+      offset = [0, b[0], b[0] + b[1], 0];
+    figure =
+      '<div class="waterfall" role="img" aria-label="' +
+      L(
+        '拦截率变动分解，分组结构贡献 1.05 个百分点，组内变化贡献 0.15 个百分点',
+        'Mix adds 1.05 percentage points and within-group rates add 0.15',
+      ) +
+      '">' +
+      b
+        .map(
+          (n, i) =>
+            '<div><span style="bottom:' +
+            offset[i] * 2800 +
+            '%;height:' +
+            n * 2800 +
+            '%"><b>' +
+            (i === 0 || i === 3 ? pct(n) : '+' + (100 * n).toFixed(2)) +
+            '</b></span><small>' +
+            [L('上周', 'Prior'), L('结构', 'Mix'), L('组内', 'Rate'), L('本周', 'Now')][i] +
+            '</small></div>',
+        )
+        .join('') +
+      '</div><small>' +
+      L(
+        '增量的单位为百分点。先替换分组占比，再更新组内拦截率。',
+        'Changes in percentage points. Mix first, then rates.',
+      ) +
+      '</small>';
+    meta = L('结构变化贡献了本次增量的', 'Share of increase explained by mix');
+    body =
+      '<h4>' +
+      pct(mix / (mix + within), 1) +
+      '</h4><p>' +
+      L(
+        '沿用上周各组的拦截率，按本周交易量计算，预计拦截 275 笔。交易结构变化贡献 105 笔，常用设备组拦截率从 1% 升至 1.2%，再增加 15 笔。',
+        'Applying last week’s group rates to this week’s traffic gives 275 flags. The mix explains 105 additional flags. The known-device rate rose from 1% to 1.2%, adding 15 more.',
+      ) +
+      '</p>';
+  } else {
+    meta = L('模拟拦截率', 'Simulated flag rate');
+    body =
+      '<h4 id="projected"></h4><p id="impact"></p><p>' +
+      L(
+        '拦截率不能单独说明风险变高。下一步应核对新设备识别规则和渠道变化，再比较已完成人工复核的样本。',
+        'The flag rate alone cannot establish higher risk. Check device definitions, traffic sources and reviewed outcomes before changing policy.',
+      ) +
+      '</p>';
+    figure =
+      '<div class="sliderPanel"><label for="share">' +
+      L('新设备交易占比', 'New-device share') +
+      '<output for="share"></output></label><input type="range" min="0" max="60" value="' +
+      share +
+      '" id="share"><div class="extents"><span>0%</span><span>60%</span></div><div class="split"><i></i></div><div class="extents"><span id="known"></span><span id="new"></span></div><small>' +
+      L(
+        '固定本周各组拦截率和 10,000 笔总量，仅改变分组占比。',
+        'Hold this week’s rates and volume fixed. Only the mix changes.',
+      ) +
+      '</small></div>';
+  }
+  const evidence = [
+    L(
+      '模拟指标目录 M-07 · 拦截率 = 拦截笔数 ÷ 全部交易笔数。样本内每笔交易有唯一编号，按设备是否首次出现分组。',
+      'Demo catalog M-07 · Flagged transactions divided by all transactions. Each ID is unique and split by first device appearance.',
+    ),
+    L(
+      '结构贡献 = (25% − 10%) × (8% − 1%) = 1.05 个百分点。组内贡献 = 75% × (1.2% − 1%) = 0.15 个百分点。分解顺序会影响归属。',
+      'Mix = (25% − 10%) × (8% − 1%) = 1.05 pp. Rate = 75% × (1.2% − 1%) = 0.15 pp. Attribution depends on the order of substitution.',
+    ),
+    L(
+      '情景计算 = 新设备占比 × 8% + 常用设备占比 × 1.2%。这里只做条件计算，不能推断实际欺诈率。',
+      'Scenario = new-device share × 8% + known-device share × 1.2%. This calculation cannot estimate actual fraud incidence.',
+    ),
+  ];
+  $('#experiment').innerHTML =
+    '<div class="result enter"><div><small class="tagline">' +
+    meta +
+    '</small>' +
+    body +
+    '</div><div class="data">' +
+    figure +
+    '</div></div>' +
+    '<div class="lab-footer"><details><summary>' +
+    L('查看计算依据', 'Inspect calculation') +
+    '</summary><p>' +
+    evidence[step] +
+    '</p></details><button id="advance">' +
+    (step === 2 ? L('重新实验', 'Restart') : names[step + 1]) +
+    icon('arrow') +
+    '</button></div>';
+  $('#advance').onclick = () => {
+    step = (step + 1) % 3;
+    if (!step) share = 25;
+    renderLab();
+    $('#advance').focus({ preventScroll: true });
+  };
+  if (step === 2) {
+    const slider = $('#share');
+    slider.oninput = () => {
+      share = +slider.value;
+      const r = share / 100,
+        o = (1 - r) * rate(base[1][0]) + r * rate(base[1][1]);
+      $('output').textContent = share + '%';
+      $('#projected').textContent = pct(o);
+      $('#impact').textContent = L(
+        '预计拦截约 ' + Math.round(now.n * o) + ' 笔，相对本周观察值变化 ' + pp(o - rate(now)) + '。',
+        'About ' + Math.round(now.n * o) + ' flags, a change of ' + pp(o - rate(now)) + ' from this week.',
+      );
+      $('#known').textContent = L('常用设备 ', 'Known ') + format((1 - r) * now.n);
+      $('#new').textContent = L('新设备 ', 'New ') + format(r * now.n);
+      $('.split i').style.width = share + '%';
+    };
+    slider.oninput();
+  }
 }
-$('#lang').onclick=()=>{
-  setLanguage(1-lang);
-  try{localStorage.setItem('muyan-language',String(lang))}catch{}
+
+// Perspective reading rail. The time-step spring settles on an article after a drag.
+const arc = $('#arc'),
+  TAU = 2 * Math.PI;
+let cardPos = 0,
+  goal = 0,
+  velocity = 0,
+  drag = null,
+  ignoreClick = false,
+  arcRise = 1,
+  tilt = 0,
+  targetTilt = 0,
+  railFrame = 0,
+  last = 0;
+function mod(n, size) {
+  return ((n % size) + size) % size;
+}
+function arrange() {
+  const cards = $$('.poster', arc);
+  if (!cards.length) return;
+  const size = cards[0].offsetWidth + Math.max(14, innerWidth * 0.014);
+  const gap = innerWidth > 760 ? 0.39 : 0.51;
+  const selected = mod(Math.round(cardPos), notes.length);
+  $('#noteCount').textContent = micro(selected) + ' / 06';
+  for (const [i, el] of cards.entries()) {
+    const diff = mod(i - cardPos + 3, 6) - 3;
+    const ang = diff * gap,
+      rad = size / Math.sin(gap),
+      depth = rad * (1 - Math.cos(ang));
+    const x = rad * Math.sin(ang),
+      r = 1 - arcRise;
+    el.style.transform =
+      'translate(-50%,-50%) translate3d(' +
+      x * (1 - r * 0.55) +
+      'px,' +
+      r * (48 + 50 * Math.abs(diff)) +
+      'px,' +
+      (-depth * 0.63 - r * 240) +
+      'px) rotateY(' +
+      -ang * 42 +
+      'deg) rotateX(' +
+      (tilt * (1 - Math.abs(diff) * 0.14) + r * 12) +
+      'deg) rotate(' +
+      -diff * r * 14 +
+      'deg)';
+    el.style.zIndex = 10 - Math.round(Math.abs(diff) * 2);
+    el.style.opacity = clamp((2.99 - Math.abs(diff)) * 3) * (0.34 + 0.66 * arcRise);
+    el.tabIndex = selected === i ? 0 : -1;
+    el.setAttribute('aria-current', selected === i ? 'true' : 'false');
+  }
+}
+function railTick(stamp) {
+  railFrame = 0;
+  const dt = clamp((stamp - last) / 1000, 1 / 180, 0.034);
+  last = stamp;
+  if (!drag) {
+    velocity += (goal - cardPos) * 158 * dt;
+    velocity *= Math.exp(-18 * dt);
+    cardPos += velocity * dt;
+  }
+  tilt += (targetTilt - tilt) * 0.14;
+  if (reduced.matches) {
+    cardPos = goal;
+    velocity = 0;
+    tilt = 0;
+  }
+  if (!drag && Math.abs(goal - cardPos) < 0.0005 && Math.abs(velocity) < 0.01) {
+    cardPos = goal;
+    velocity = 0;
+  }
+  arrange();
+  if (!reduced.matches && ((!drag && cardPos !== goal) || Math.abs(targetTilt - tilt) > 0.01)) wake();
+}
+function wake() {
+  if (!railFrame) railFrame = requestAnimationFrame(railTick);
+}
+function advanceRail(d) {
+  goal = Math.round(goal) + d;
+  wake();
+}
+$('#prev-note').onclick = () => advanceRail(-1);
+$('#next-note').onclick = () => advanceRail(1);
+arc.onpointerdown = (e) => {
+  if (e.button !== 0) return;
+  drag = { start: e.clientX, last: e.clientX, t: performance.now(), pos: cardPos, id: e.pointerId };
+  ignoreClick = false;
+  velocity = 0;
 };
-displayPieces();
-try{lang=Number(localStorage.getItem('muyan-language')==='1')}catch{}
-setLanguage(lang);
-watchReveal();
+arc.onpointermove = (e) => {
+  if (!drag) {
+    targetTilt =
+      clamp((e.clientY - arc.getBoundingClientRect().top) / arc.clientHeight - 0.5, -0.5, 0.5) * -10;
+    wake();
+    return;
+  }
+  const dist = e.clientX - drag.start;
+  if (Math.abs(dist) > 6) {
+    ignoreClick = true;
+    arc.setPointerCapture(e.pointerId);
+  }
+  if (ignoreClick) {
+    const w = $('.poster').offsetWidth;
+    const now = performance.now();
+    velocity = clamp(((drag.last - e.clientX) * 1000) / Math.max(10, now - drag.t) / w, -6, 6);
+    cardPos = drag.pos - dist / w;
+    goal = cardPos;
+    drag.last = e.clientX;
+    drag.t = now;
+    arrange();
+  }
+};
+function endDrag() {
+  if (!drag) return;
+  if (ignoreClick) {
+    if (performance.now() - drag.t > 100) velocity = 0;
+    goal = Math.round(cardPos + velocity * 0.15);
+  } else goal = Math.round(cardPos);
+  drag = null;
+  wake();
+}
+arc.onpointerup = arc.onpointercancel = endDrag;
+arc.onpointerleave = () => {
+  targetTilt = 0;
+  if (drag && !arc.hasPointerCapture(drag.id)) endDrag();
+  wake();
+};
+arc.addEventListener('keydown', (e) => {
+  if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+  e.preventDefault();
+  advanceRail(e.key === 'ArrowLeft' ? -1 : 1);
+  $$('.poster')[mod(goal, 6)].focus({ preventScroll: true });
+});
+function renderStories() {
+  arc.innerHTML = notes
+    .map(
+      (o, i) =>
+        '<button class="poster" aria-haspopup="dialog"><span class="poster-id micro">N° ' +
+        micro(i) +
+        ' / ' +
+        o.key +
+        '</span><canvas aria-hidden="true"></canvas><span class="poster-text"><strong>' +
+        o.title[lang] +
+        '</strong>' +
+        arrow +
+        '</span><span class="sub">' +
+        o.subtitle[lang] +
+        '</span></button>',
+    )
+    .join('');
+  $$('.poster').forEach(
+    (b, i) =>
+      (b.onclick = (e) => {
+        if (!ignoreClick || e.detail === 0) {
+          goal = Math.round(cardPos) + mod(i - Math.round(cardPos) + 3, 6) - 3;
+          wake();
+          read('note', i);
+        }
+        ignoreClick = false;
+      }),
+  );
+  $('#works').innerHTML = projects
+    .map(
+      (p, i) =>
+        '<button class="work" aria-haspopup="dialog"><span class="micro">0' +
+        (i + 1) +
+        '</span><strong>' +
+        p.title +
+        '</strong><span>' +
+        p.subtitle[lang] +
+        '</span><span class="micro">' +
+        p.year +
+        '</span>' +
+        icon('plus') +
+        '</button>',
+    )
+    .join('');
+  $$('.work').forEach((b, i) => (b.onclick = () => read('work', i)));
+  arrange();
+  redraw();
+}
+let group = 'note',
+  item = 0;
+const groups = { note: notes, work: projects, system: systems };
+function read(g, i) {
+  group = g;
+  item = i;
+  const o = groups[g][i];
+  $('#sheet').innerHTML =
+    '<div class="eyebrow micro"><i></i>' +
+    micro(i) +
+    ' / ' +
+    o.key +
+    '</div><h2 id="title">' +
+    (g === 'work' ? o.title : o.title[lang]) +
+    '</h2>' +
+    (o.subtitle ? '<p class="dek">' + o.subtitle[lang] + '</p>' : '') +
+    (g === 'note' && i >= 4 ? '<div id="mini"></div>' : '') +
+    (o.flow
+      ? '<div class="pipeline">' +
+        o.flow.map((s, j) => '<span>' + s + '</span>').join(icon('arrow')) +
+        '</div>'
+      : '') +
+    o.parts.map((t) => '<h3>' + t[lang] + '</h3><p>' + t[2 + lang] + '</p>').join('') +
+    '<button id="pageNext" class="text-link">' +
+    (g === 'note'
+      ? L('下一篇', 'Next note')
+      : g === 'work'
+        ? L('下一个项目', 'Next project')
+        : L('下一层', 'Next layer')) +
+    icon('arrow') +
+    '</button>';
+  if ($('#mini')) mini(i);
+  $('#pageNext').onclick = () => page(1);
+  if (!dialog.open) dialog.showModal();
+  dialog.scrollTop = 0;
+  $('#close').focus({ preventScroll: true });
+}
+function page(d) {
+  read(group, mod(item + d, groups[group].length));
+  if (group === 'note') advanceRail(d);
+}
+$('#close').onclick = () => dialog.close();
+dialog.onclick = (e) => {
+  const r = dialog.getBoundingClientRect();
+  if (
+    e.target === dialog &&
+    (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
+  )
+    dialog.close();
+};
+dialog.onclose = () => {
+  if (group === 'note') $$('.poster')[item].focus({ preventScroll: true });
+};
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && document.body.classList.contains('menu-open')) {
+    menu(false);
+    $('#menu').focus();
+    return;
+  }
+  if (e.defaultPrevented || e.metaKey || e.altKey || e.ctrlKey || e.target.matches('input')) return;
+  const direction = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+  if (!direction) return;
+  if (dialog.open) page(direction);
+  else if (progress < 0.1) changeShape(direction);
+  else if (progress > 0.6 && scrollY < home.offsetHeight - innerHeight * 0.68)
+    goToChapter(mod(chapter + direction, 3));
+});
+
+// Six procedurally drawn covers. No raster artwork or fonts from a CDN.
+const ocean = $('#ocean'),
+  vortex = $('#vortex');
+let activeVortex = false,
+  tunnel = 0,
+  dxMouse = 0,
+  dyMouse = 0;
+$('#principle').onpointermove = (e) => {
+  const r = vortex.getBoundingClientRect();
+  dxMouse = (e.clientX / r.width - 0.5) * 0.13;
+  dyMouse = ((e.clientY - r.top) / r.height - 0.5) * 0.14;
+};
+$('#principle').onpointerleave = () => {
+  dxMouse = dyMouse = 0;
+};
+function drawVortex(t) {
+  const c = vortex.getContext('2d'),
+    w = vortex.clientWidth,
+    h = vortex.clientHeight;
+  if (!w || !h) return;
+  const n = w > 700 ? 66 : 36,
+    m = w > 700 ? 38 : 24;
+  c.clearRect(0, 0, w, h);
+  c.save();
+  c.translate(w * (0.5 + dxMouse), h * (0.5 + dyMouse));
+  const p = reduced.matches ? 0 : tunnel;
+  c.fillStyle = '#acd8ff';
+  const chars = '01#%*+·<>:[]{}';
+  c.textAlign = 'center';
+  for (let v = 0; v < m; v++) {
+    const z = (v / m + t * 0.043 + p * 0.88) % 1;
+    const r = 0.13 + z * z * 0.65;
+    const a0 = 0.42 * Math.sin(z * 4 + p * 5) + p * 1.25 + t * 0.097;
+    c.font = Math.round(7 + z * 9) + 'px Mono,monospace';
+    for (let u = 0; u < n; u++) {
+      const a = (u / n) * TAU + a0;
+      const scale = r * (1 + 0.105 * Math.sin(a * 5 + z * 5 - t * 0.33));
+      const x = scale * Math.cos(a) * w,
+        y = scale * Math.sin(a) * h;
+      c.globalAlpha = 0.08 + 0.55 * z * (0.53 + 0.47 * Math.cos(a * 4 - z * 8 + t * 0.31));
+      if (u % 4 || v % 2) c.fillRect(x, y, 0.9 + 1.7 * z, 0.9 + 1.7 * z);
+      else c.fillText(chars[(u + v + Math.floor(t)) % chars.length], x, y);
+    }
+  }
+  c.restore();
+}
+let footerProgress = 0,
+  posters = [],
+  artTime = 0,
+  drawTime = 0,
+  activeRail = false,
+  activeOcean = false,
+  paintFrame = 0;
+function fit(c) {
+  const d = Math.min(2, devicePixelRatio),
+    w = c.clientWidth,
+    h = c.clientHeight;
+  if (!w || !h) return;
+  c.width = Math.round(w * d);
+  c.height = Math.round(h * d);
+  c.getContext('2d').setTransform(d, 0, 0, d, 0, 0);
+}
+function redraw() {
+  posters = $$('.poster canvas');
+  posters.forEach((c, i) => {
+    fit(c);
+    cover(c, i, artTime);
+  });
+  fit(ocean);
+  drawOcean(artTime);
+  fit(vortex);
+  drawVortex(artTime);
+  paint();
+}
+function cover(canvas, i, t) {
+  const c = canvas.getContext('2d'),
+    s = canvas.clientWidth,
+    h = canvas.clientHeight;
+  const { cos, sin, PI, pow } = Math;
+  c.clearRect(0, 0, s, h);
+  c.save();
+  c.translate(s * 0.5, h * 0.5);
+  let unit = Math.min(s, h) / 260;
+  c.scale(unit, unit);
+  c.strokeStyle = c.fillStyle = ['#0755ff', '#b9ecff', '#ffffff', '#1b52ff', '#649eff', '#0039e9'][i];
+  c.lineWidth = 1.1;
+  if (i === 0) {
+    c.scale(1, 0.5);
+    c.rotate(PI / 4);
+    for (let j = 0; j < 16; j++) {
+      const z = j - 7.5,
+        a = sin(t + j * 0.14) * 0.19;
+      c.save();
+      c.translate(z * 9.6, z * 9.6);
+      c.rotate(a);
+      c.globalAlpha = 0.42 + j * 0.035;
+      c.strokeRect(-70, -70, 140, 140);
+      for (let k = 0; k < 14; k++) c.fillRect(k * 10 - 70, -70, 1.4, 2);
+      c.restore();
+    }
+  } else if (i === 1) {
+    c.font = '11px Mono,monospace';
+    const chars = '.:!+=01#%';
+    for (let y = -10; y <= 10; y++)
+      for (let x = -11; x <= 11; x++) {
+        const d = Math.hypot(x, y);
+        if (d > 11) continue;
+        const f = cos(d * 0.92 + t + x * 0.39) * sin(y * 0.58 - t * 0.37);
+        c.globalAlpha = 0.35 + 0.65 * (f * 0.5 + 0.5);
+        c.fillText(chars[Math.round((f + 1) * 4)], 10 * x - 3, y * 10 + 4);
+      }
+  } else if (i === 2) {
+    for (let j = 0; j < 50; j++) {
+      const a = (j / 50) * TAU + 0.14 * t;
+      c.beginPath();
+      c.ellipse(53 * cos(a), 53 * sin(a), 55, 22 + 14 * sin(3 * a + t), a + 0.5 * t, 0, TAU);
+      c.stroke();
+    }
+  } else if (i === 3) {
+    for (let j = 0; j < 33; j++) {
+      const v = j / 33;
+      c.beginPath();
+      for (let x = -120; x <= 120; x += 2)
+        c.lineTo(
+          x,
+          Math.sin(x * 0.034 + v * 3 + t) * 53 + Math.sin(x * 0.088 - v * 2 + t * 0.47) * 23 + (v - 0.5) * 76,
+        );
+      c.stroke();
+    }
+  } else if (i === 4) {
+    for (let j = 0; j < 560; j++) {
+      let a = 2.4 * j + t * 0.17,
+        r = 4.6 * Math.sqrt(j);
+      const x = r * cos(a),
+        y = r * sin(a);
+      c.globalAlpha = 0.58 + 0.42 * sin(0.07 * x + t);
+      c.fillRect(x, y, 4 + 1.8 * cos(a * 2), 4 + 1.8 * cos(a * 2));
+    }
+  } else {
+    for (let j = 0; j < 52; j++) {
+      const a = (j / 52) * PI;
+      c.beginPath();
+      c.ellipse(0, 0, 107, 48 + 37 * sin(2 * a + t), a + 0.36 * sin(5 * a + t), 0, TAU);
+      c.stroke();
+    }
+  }
+  c.restore();
+}
+function drawOcean(t) {
+  const w = ocean.clientWidth,
+    h = ocean.clientHeight,
+    c = ocean.getContext('2d');
+  if (!w || !h) return;
+  c.clearRect(0, 0, w, h);
+  c.fillStyle = '#cbe9ff';
+  c.font = '12px Mono,monospace';
+  const cols = Math.ceil(w / 10),
+    rows = 29;
+  for (let j = 0; j < rows; j++) {
+    const v = j / rows;
+    for (let col = 0; col < cols; col++) {
+      const u = col / cols,
+        x = col * 10;
+      const z = Math.sin(u * 7 + v * 2 + t * 0.48) + 0.38 * Math.sin(u * 13 - v * 4 - t * 0.35);
+      const y = (0.47 + 0.69 * v + 0.13 * z + 0.17 * (1 - footerProgress)) * h;
+      c.globalAlpha = 0.11 + 0.5 * v + 0.13 * Math.cos(t + col * 0.069 + j * 0.26);
+      if (j % 5 === 0) c.fillText('01+·:'[(j + col + Math.floor(t)) % 5], x, y);
+      else c.fillRect(x, y, 1.5 + v, 1.5 + v);
+    }
+  }
+}
+function paint() {
+  if (!paintFrame && !reduced.matches && !document.hidden && (activeRail || activeOcean || activeVortex))
+    paintFrame = requestAnimationFrame(render);
+}
+function render(stamp) {
+  paintFrame = 0;
+  if (stamp - drawTime > 40) {
+    artTime += Math.min(0.09, (stamp - drawTime) / 1000);
+    drawTime = stamp;
+    if (activeRail)
+      posters.forEach((c, i) => {
+        if (Math.abs(mod(i - cardPos + 3, 6) - 3) < 2.48) cover(c, i, artTime);
+      });
+    if (activeOcean) drawOcean(artTime);
+    if (activeVortex) drawVortex(artTime);
+  }
+  paint();
+}
+const observe = new IntersectionObserver((entries) => {
+  for (const e of entries)
+    if (e.target === arc) activeRail = e.isIntersecting;
+    else if (e.target === vortex) activeVortex = e.isIntersecting;
+    else activeOcean = e.isIntersecting;
+  paint();
+});
+observe.observe(arc);
+observe.observe(ocean);
+observe.observe(vortex);
+document.addEventListener('visibilitychange', paint);
+reduced.addEventListener('change', redraw);
+labels();
+syncScroll();
+const revealObserver = new IntersectionObserver(
+  (entries) => {
+    for (const e of entries)
+      if (e.isIntersecting) {
+        e.target.classList.add('enter');
+        revealObserver.unobserve(e.target);
+      }
+  },
+  { threshold: 0.1 },
+);
+$$('.sectionHead,.workbench,.work').forEach((el) => revealObserver.observe(el));
+
+// Small, transparent teaching models. Values and labels are illustrative.
+function mini(i) {
+  const ml = i === 4;
+  const explanation = ml
+    ? L(
+        '12 笔模拟交易按模型分数排序。实心格为已确认风险，蓝色区域为送审范围。',
+        '12 synthetic payments ordered by score. Solid dots mark known risks. Blue cells are sent to review.',
+      )
+    : L(
+        '对“不允许提前赎回”做一次单头注意力演示。固定另外三个分数，改变“不”的相关性分数，看看 Softmax 如何重新分配权重。',
+        'A toy attention head reads “No early redemption allowed”. Change the score for “No” and watch softmax redistribute weight across all four words.',
+      );
+  $('#mini').innerHTML =
+    '<div class="micro">INTERACTIVE / ' +
+    (ml ? 'CLASSIFICATION' : 'ATTENTION') +
+    '</div><p>' +
+    explanation +
+    '</p><div id="modelGraph"></div><label for="tune">' +
+    (ml ? L('送审阈值', 'Review threshold') : L('“不”的相关性分数', 'Score for “No”')) +
+    '<output for="tune" id="weight"></output></label><input type="range" id="tune" value="65" min="' +
+    (ml ? 0 : -300) +
+    '" max="' +
+    (ml ? 95 : 400) +
+    '"><div id="outcome" aria-live="polite"></div>';
+  const knob = $('#tune');
+  knob.oninput = () => {
+    const value = knob.value / 100;
+    $('#weight').textContent = value.toFixed(2);
+    if (ml) {
+      const scores = [0.97, 0.93, 0.84, 0.78, 0.72, 0.69, 0.6, 0.52, 0.43, 0.34, 0.2, 0.08],
+        risk = [0, 1, 3, 6, 9];
+      let sent = 0,
+        found = 0;
+      $('#modelGraph').innerHTML =
+        '<div class="pred">' +
+        scores
+          .map((n, i) => {
+            const yes = n >= value,
+              positive = risk.includes(i);
+            if (yes) {
+              sent++;
+              if (positive) found++;
+            }
+            return (
+              '<i class="' + (yes ? 'flagged' : '') + '" title="' + n + '">' + (positive ? '●' : '○') + '</i>'
+            );
+          })
+          .join('') +
+        '</div>';
+      $('#outcome').textContent = L(
+        '送审 ' +
+          sent +
+          ' 笔，其中 ' +
+          found +
+          ' 笔是真实风险。精确率 ' +
+          pct(found / sent, 0) +
+          '，召回率 ' +
+          pct(found / risk.length, 0) +
+          '。',
+        sent +
+          ' reviewed, ' +
+          found +
+          ' confirmed. Precision ' +
+          pct(found / sent, 0) +
+          ', recall ' +
+          pct(found / risk.length, 0) +
+          '.',
+      );
+    } else {
+      const logits = [value, 1.2, 1, 1.4],
+        normalizer = logits.reduce((z, v) => z + Math.exp(v), 0);
+      const rows = L(['不', '允许', '提前', '赎回'], ['No', 'early', 'redemption', 'allowed']).map(
+        (word, j) => [word, (100 * Math.exp(logits[j])) / normalizer],
+      );
+      $('#modelGraph').innerHTML = rows
+        .map(
+          ([name, n]) =>
+            '<div class="score"><span style="width:' +
+            n +
+            '%"></span><b>' +
+            name +
+            '</b><code>' +
+            n.toFixed(1) +
+            '%' +
+            '</code></div>',
+        )
+        .join('');
+      $('#outcome').textContent = L(
+        '权重 = exp(分数) ÷ 所有 exp(分数) 之和。分数为教学设定，单个注意力头的权重不能直接代表模型的结论。',
+        'Weight = exp(score) divided by the sum of all exponentials. Scores are illustrative. The weights of one head cannot establish what a model concluded.',
+      );
+    }
+  };
+  knob.oninput();
+}
